@@ -1,0 +1,41 @@
+# mobile-proxy-farm configuration. Copy to /etc/mobile-proxy-farm/config.toml (install.sh does this).
+
+[farm]
+listen = "127.0.0.1"      # 0.0.0.0 = reachable from your network (then api_key + socks login are REQUIRED)
+api_port = 7070           # web panel + API
+api_key = ""              # install.sh generates a random one
+socks_user = "proxy"
+socks_password = ""       # install.sh generates a random one
+state_dir = "/var/lib/mobile-proxy-farm"
+ip_history = 1000         # never hand out an IP seen in the last N rotations
+dns = ["1.1.1.1", "8.8.8.8"]   # asked THROUGH the phone, so DNS never leaks via the PC
+heal = true               # auto-fix: tethering back on, airplane re-attach when the internet dies
+heal_reboot = true        # allow a phone reboot as the last resort (max once per 30 min)
+panel = true
+
+# One [[phone]] block per phone. Find serials with: adb devices
+[[phone]]
+name = "phone1"                 # a-z 0-9 -, shown in the panel and used in the API
+serial = "YOUR_PHONE_SERIAL"
+socks_port = 1080
+interface = "mpf-phone1"        # the phone's USB network interface (see contrib/99-mobile-proxy-farm.rules.example)
+netns = ""                      # e.g. "mpf-phone1" for full isolation (see README: Isolation)
+usb_function = "rndis"          # rndis (most phones) or ncm (some Pixel/Xiaomi)
+root = false                    # true unlocks stronger fixes + battery hold
+rotate_hold = 0.5               # seconds in airplane mode; 0.5 is usually enough for a new IP
+retry_holds = [1.0, 4.0]        # longer holds if the carrier hands back a repeat IP
+
+  [phone.battery]               # needs root: keep a 24/7 phone between low and high %
+  enabled = false
+  low = 50
+  high = 60
+  switch_path = "/sys/class/power_supply/battery/charging_enabled"
+  on_value = "1"
+  off_value = "0"
+  max_temp_c = 40.0
+
+# [[phone]]
+# name = "phone2"
+# serial = "SECOND_PHONE_SERIAL"
+# socks_port = 1081
+# interface = "mpf-phone2"

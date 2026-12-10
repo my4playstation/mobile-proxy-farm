@@ -1,0 +1,23 @@
+[Unit]
+Description=Mobile Proxy Farm (Android phones as rotating 4G/5G proxies)
+Documentation=https://github.com/my4playstation/mobile-proxy-farm
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/mobile-proxy-farm
+ExecStart=/usr/bin/python3 -m mpf -c /etc/mobile-proxy-farm/config.toml run
+Restart=always
+RestartSec=5
+# Root is needed for: pinning sockets to the phone interface, network namespaces, USB/ADB access.
+User=root
+ProtectHome=read-only
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+StateDirectory=mobile-proxy-farm
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

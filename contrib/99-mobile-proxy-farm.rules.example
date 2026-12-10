@@ -1,0 +1,12 @@
+# Give each phone's USB network interface a stable name, so config.toml never breaks on re-plug.
+# 1. Find the phone's serial:   adb devices
+# 2. Copy to /etc/udev/rules.d/99-mobile-proxy-farm.rules, one line per phone, then:
+#    sudo udevadm control --reload && re-plug the phone
+# Interface names must be 15 characters or less.
+
+SUBSYSTEM=="net", ACTION=="add", ATTRS{serial}=="YOUR_PHONE_SERIAL_1", NAME="mpf-phone1"
+SUBSYSTEM=="net", ACTION=="add", ATTRS{serial}=="YOUR_PHONE_SERIAL_2", NAME="mpf-phone2"
+
+# Optional, isolation mode: move the interface into its namespace as soon as it appears.
+# SUBSYSTEM=="net", ACTION=="add", ATTRS{serial}=="YOUR_PHONE_SERIAL_1", NAME="mpf-phone1", \
+#   RUN+="/bin/sh /opt/mobile-proxy-farm/scripts/mpf-netns.sh up mpf-phone1 mpf-phone1"
